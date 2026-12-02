@@ -8,8 +8,8 @@
 // This file is a clean-room reimplementation reconstructed from the public
 // workbuddy.so binary (symbol table, string constants and RPC shape) published
 // by Sliverkiss. Original credit for the workbuddy plugin goes to Sliverkiss;
-// see https://github.com/Sliverkiss/cpa-plugin. Built with -buildmode=c-shared
-// and exports the cliproxy C ABI entry points.
+// upstream clean-room repo: https://github.com/lovingfish/workbuddy-cliproxy.
+// Built with -buildmode=c-shared and exports the cliproxy C ABI entry points.
 package main
 
 /*
@@ -351,8 +351,8 @@ func wbRegistration() registration {
 		Metadata: pluginapi.Metadata{
 			Name:             providerName,
 			Version:          pluginVersion,
-			Author:           "WslzGmzs (clean-room rebuild; original workbuddy by Sliverkiss)",
-			GitHubRepository: "https://github.com/p2109220548-ctrl/workbuddy-cli-proxy",
+			Author:           "lovingfish & WslzGmzs (clean-room rebuild; original workbuddy by Sliverkiss)",
+			GitHubRepository: "https://github.com/p2109220548-ctrl/workbuddy-cliproxy",
 		},
 		Capabilities: registrationCapability{
 			ModelProvider: true,

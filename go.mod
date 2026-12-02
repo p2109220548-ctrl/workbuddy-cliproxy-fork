@@ -1,4 +1,4 @@
-module github.com/p2109220548-ctrl/workbuddy-cli-proxy
+module github.com/p2109220548-ctrl/workbuddy-cliproxy
 
 go 1.26.0
 
