@@ -1,12 +1,12 @@
-# workbuddy-cliproxy
+# workbuddy-cliproxy-fork
 
 把腾讯 **CodeBuddy** 封装为 [CLIProxyAPI][cpa] 插件（简称 CPA）。客户端用标准 OpenAI 或 Anthropic 协议即可调用 CodeBuddy 模型池。
 
-- **当前版本**：`v0.3.4`，插件 ID 为 `workbuddy`。
-- **模型规模**：内置 22 个模型 ID，其中 6 款支持可选思考档位。
+- **当前版本**：`v0.3.5`，插件 ID 为 `workbuddy`。
+- **模型规模**：内置 23 个模型 ID，其中 7 款支持可选思考档位。
 - **双模式鉴权**：支持面板 OAuth 扫码与 API Key 凭据，支持多账号 429 冷却轮换。
 - **客户端适配**：自动改写被上游审核拦截的 Claude Code 固定提示词，并支持真流式输出。
-- **宿主兼容**：Windows x64 的 CPA `v8.0.15` 与 `v8.1.10` 实测通过。
+- **宿主兼容**：v0.3.5 的 Windows x64 版已在 CPA `v8.0.15` 实测通过。
 
 ```text
 客户端：Claude Code、Cursor、Cherry Studio、Python
@@ -24,6 +24,11 @@ workbuddy 插件：协议改写、别名还原、思考档位
 腾讯 CodeBuddy 云端：copilot.tencent.com
 ```
 
+## v0.3.5 更新
+
+- 补齐 `POST /v1/messages/count_tokens` 的本地输入 Token 估算，修复旧版计数 500 及其引发的后续 503。
+- 新增托管模型 `minimax-m4`，支持 `minimax-m4(high)` 和 `minimax-m4(max)`。
+
 ## 快速开始
 
 | 步骤 | 操作 | 详见 |
@@ -38,13 +43,13 @@ workbuddy 插件：协议改写、别名还原、思考档位
 
 | 角色 | 仓库 | 说明 |
 | :--- | :--- | :--- |
-| 本插件主仓 | [p2109220548-ctrl/workbuddy-cli-proxy](https://github.com/p2109220548-ctrl/workbuddy-cli-proxy) | 源码、文档与发布资产的唯一出口，当前 `v0.3.4` |
+| 本插件主仓 | [p2109220548-ctrl/workbuddy-cli-proxy](https://github.com/p2109220548-ctrl/workbuddy-cli-proxy) | 源码、文档与发布资产，当前 `v0.3.5` |
 | 总实现宿主 | [router-for-me/CLIProxyAPI](https://github.com/router-for-me/CLIProxyAPI) | 核心协议网关，约 6 万 Stars，提供协议转换、管理面板与插件宿主 |
 | 桌面端宿主 | [router-for-me/EasyCLIProxyAPI](https://github.com/router-for-me/EasyCLIProxyAPI) | 官方图形界面启动器，约 3.8 千 Stars，负责网关配置与启停 |
 | 官方插件商店 | [router-for-me/CLIProxyAPI-Plugins-Store](https://github.com/router-for-me/CLIProxyAPI-Plugins-Store) | CPA 官方插件注册索引仓库 |
 | 高星源插件 | [lovingfish/workbuddy-cliproxy](https://github.com/lovingfish/workbuddy-cliproxy) | 上游 Go clean-room 实现，200 Stars |
 | 并行分支 | [WslzGmzs/workbuddy-cli-proxy](https://github.com/WslzGmzs/workbuddy-cli-proxy) | 在源插件基础上补充商店元数据与 API Key 支持的 `v0.3.2` 分支 |
-| 本 Fork 仓 | [p2109220548-ctrl/workbuddy-cliproxy](https://github.com/p2109220548-ctrl/workbuddy-cliproxy) | 直接 Fork 自 lovingfish 源插件并同步 0.3.4 全部特性 |
+| 本 Fork 仓 | [p2109220548-ctrl/workbuddy-cliproxy-fork](https://github.com/p2109220548-ctrl/workbuddy-cliproxy-fork) | 直接 Fork 自 lovingfish 源插件，当前 `v0.3.5` |
 | 配套发布仓 | [p2109220548-ctrl/workbuddy-cli-proxy](https://github.com/p2109220548-ctrl/workbuddy-cli-proxy) | 同源维护的配套发布入口，提供同步的 Release 资产 |
 
 本仓库在 GitHub 网络中直接承接 lovingfish/workbuddy-cliproxy 上游谱系，并与配套仓保持代码与版本同步。
@@ -57,7 +62,7 @@ workbuddy 插件：协议改写、别名还原、思考档位
 - **协议与模型转发**：请求发往 `copilot.tencent.com/v2/chat/completions`，插件还原别名并完成流式聚合。
 - **凭据绑定模型**：模型挂在启用中的凭据上，`workbuddy` 凭据全部禁用后模型自动从 `/v1/models` 隐藏。
 
-## 支持模型（22 个）
+## 支持模型（23 个）
 
 全系模型声明输出上限为 `8192` tokens，实际可用性以 CodeBuddy 账号权限为准。
 
@@ -68,7 +73,8 @@ workbuddy 插件：协议改写、别名还原、思考档位
 | GLM 其他 | `glm-5.1` · `glm-5v-turbo` | 131,072 | `glm-5v-turbo` 支持多模态识图 |
 | Kimi 旗舰 | `kimi-k2.8-preview` · `kimi-k3` | 1,048,576 | `k2.8-preview` 支持三档思考 |
 | Kimi 常规 | `kimi-k2.6` · `kimi-k2.7` | 262,144 | 面向常规对话与代码辅助 |
-| MiniMax | `minimax-m3.1-flash` | 1,048,576 | 支持五档思考 |
+| MiniMax 旗舰 | `minimax-m4` | 1,000,000 | 支持 High 和 Max |
+| MiniMax | `minimax-m3.1-flash` | 1,000,000 | 支持五档思考 |
 | MiniMax 常规 | `minimax-m2.7` · `minimax-m3-pay` | 204,800 | 按账号权限开通 |
 | 腾讯混元 | `hy3` · `hy3-preview` · `hy3-preview-agent` · `hy4-preview` | 262,144 | `hy3` 系默认以 `high` 档思考 |
 | 其他预览 | `step-5-preview` · `space-bunny` | 262,144 | 权限随账号动态下发 |
@@ -77,7 +83,7 @@ workbuddy 插件：协议改写、别名还原、思考档位
 
 ### 前置：部署 CLIProxyAPI 总实现
 
-本插件以原生插件形式加载，需先准备 **CLIProxyAPI** 网关。建议使用 `v8.x` 及以上版本，当前最新为 `v8.1.11`。
+本插件以原生插件形式加载，需先准备 **CLIProxyAPI** 网关。建议使用 `v8.x` 及以上版本。
 
 1. 前往 [CLIProxyAPI Releases][cpa-rel] 下载对应系统压缩包并解压。
 2. 也可选择图形客户端 [EasyCLIProxyAPI][easy-cpa] 管理网关启停。
@@ -100,7 +106,7 @@ plugins:
   enabled: true
   dir: "plugins"
   store-sources:
-    - "https://raw.githubusercontent.com/p2109220548-ctrl/workbuddy-cliproxy/main/registry.json"
+    - "https://raw.githubusercontent.com/p2109220548-ctrl/workbuddy-cliproxy-fork/main/registry.json"
   configs:
     workbuddy:
       enabled: true
@@ -122,7 +128,7 @@ GET  /v0/management/plugin-store
 POST /v0/management/plugin-store/workbuddy/install
 ```
 
-日志输出 `plugin loaded ... plugin_id=workbuddy` 且管理接口返回版本 `0.3.4`，即完成部署。
+日志输出 `plugin loaded ... plugin_id=workbuddy` 且管理接口返回版本 `0.3.5`，即完成部署。
 
 ### 方式 B：Windows 手工替换 DLL
 
@@ -130,16 +136,16 @@ POST /v0/management/plugin-store/workbuddy/install
 
 1. **停止网关**：退出正在运行的 `cli-proxy-api.exe`，解除 DLL 文件占用。
 2. **备份当前文件**：将 `plugins\workbuddy.dll` 备份为 `workbuddy.dll.bak`。
-3. **下载资产**：从 [v0.3.4 发布页][rel-v034] 获取 ZIP 包与 `checksums.txt`。
+3. **下载资产**：从 [v0.3.5 发布页][rel-v035] 获取 ZIP 包与 `checksums.txt`。
 4. **校验哈希**：在下载目录打开 PowerShell，按下面命令核对 SHA-256。
 
 ```powershell
-Get-FileHash .\workbuddy_0.3.4_windows_amd64.zip -Algorithm SHA256
-Select-String -Path .\checksums.txt -Pattern 'workbuddy_0.3.4_windows_amd64.zip'
+Get-FileHash .\workbuddy_0.3.5_windows_amd64.zip -Algorithm SHA256
+Select-String -Path .\checksums.txt -Pattern 'workbuddy_0.3.5_windows_amd64.zip'
 ```
 
 5. **解压替换**：将压缩包根目录内的 `workbuddy.dll` 放入 CPA 的 `plugins\` 目录。
-6. **启动核验**：重启 CPA 后访问 `/v0/management/plugins` 确认版本为 `0.3.4`。
+6. **启动核验**：重启 CPA 后访问 `/v0/management/plugins` 确认版本为 `0.3.5`。
 
 出现异常时，停止 CPA 并用备份文件覆盖回 `workbuddy.dll` 即可回滚。
 
@@ -148,21 +154,21 @@ Select-String -Path .\checksums.txt -Pattern 'workbuddy_0.3.4_windows_amd64.zip'
 构建需要 **Go 1.26+**、对应平台 C 编译器与 `CGO_ENABLED=1`。
 
 ```bash
-git clone https://github.com/p2109220548-ctrl/workbuddy-cliproxy.git
-cd workbuddy-cliproxy
+git clone https://github.com/p2109220548-ctrl/workbuddy-cliproxy-fork.git
+cd workbuddy-cliproxy-fork
 
 # 编译当前平台动态库
 make build
 
 # 打包指定平台商店兼容 zip
-make package VERSION=0.3.4 GOOS=windows GOARCH=amd64
+make package VERSION=0.3.5 GOOS=windows GOARCH=amd64
 ```
 
 也可直接传参编译指定架构：
 
 ```bash
 CGO_ENABLED=1 GOOS=windows GOARCH=amd64 \
-  go build -trimpath -buildmode=c-shared -ldflags "-s -w -X main.pluginVersion=0.3.4" \
+  go build -trimpath -buildmode=c-shared -ldflags "-s -w -X main.pluginVersion=0.3.5" \
   -o workbuddy.dll .
 ```
 
@@ -259,7 +265,7 @@ CodeBuddy 上游只接受流式请求，非流式请求会被拒绝并返回 `11
 
 ## 思考模式控制
 
-以下 6 款模型支持在请求体中传 `reasoning_effort`，或直接在模型名末尾拼接括号后缀。
+以下 7 款模型支持在请求体中传 `reasoning_effort`，或直接在模型名末尾拼接括号后缀。
 
 | 模型 ID | 支持档位 | 特殊说明 |
 | :--- | :--- | :--- |
@@ -269,6 +275,7 @@ CodeBuddy 上游只接受流式请求，非流式请求会被拒绝并返回 `11
 | `kimi-k2.8-preview` | `low` · `high` · `max` | 未指定时沿用上游默认档位 |
 | `glm-5.2` | `high` · `xhigh` | 仅开放高思考档位 |
 | `minimax-m3.1-flash` | `low` · `medium` · `high` · `xhigh` · `max` | 五档精细调节 |
+| `minimax-m4` | `high` · `max` | 未指定时沿用上游默认档位 |
 
 模型名后缀优先级高于请求体参数。传入表中未列出的档位会返回 HTTP `400` 与 `unsupported_reasoning_effort`。
 
@@ -310,11 +317,12 @@ curl http://127.0.0.1:8317/v1/chat/completions \
 | 入口 | 说明 |
 | :--- | :--- |
 | [最新发布页][rel-latest] | 最新正式版 ZIP 与 `checksums.txt` |
-| [v0.3.4 发布页][rel-v034] | 22 模型与 6 款思考档位的正式版 |
+| [v0.3.5 发布页][rel-v035] | 本地 Token 计数与 MiniMax-M4 补丁 |
+| [v0.3.4 源码标签][rel-v034] | 历史版本，22 个模型与 6 款思考档位 |
 
 发版流程如下：
 
-1. 推送 `v<version>` 标签，引发 CI 生成五平台资产与 `checksums.txt`。
+1. 推送 `v<version>` 标签，引发 CI 生成六平台资产与 `checksums.txt`。
 2. 首次收录时，把 `registry.json` 条目提 PR 至 [官方商店仓库][cpa-store]。
 3. 后续更新只需推送新标签，商店自动读取 Latest Release。
 
@@ -334,6 +342,7 @@ curl http://127.0.0.1:8317/v1/chat/completions \
 [cpa-rel]: https://github.com/router-for-me/CLIProxyAPI/releases
 [easy-cpa]: https://github.com/router-for-me/EasyCLIProxyAPI
 [cpa-store]: https://github.com/router-for-me/CLIProxyAPI-Plugins-Store
-[rel-latest]: https://github.com/p2109220548-ctrl/workbuddy-cliproxy/releases/latest
-[rel-v034]: https://github.com/p2109220548-ctrl/workbuddy-cliproxy/releases/tag/v0.3.4
+[rel-latest]: https://github.com/p2109220548-ctrl/workbuddy-cliproxy-fork/releases/latest
+[rel-v035]: https://github.com/p2109220548-ctrl/workbuddy-cliproxy-fork/releases/tag/v0.3.5
+[rel-v034]: https://github.com/p2109220548-ctrl/workbuddy-cliproxy-fork/tree/v0.3.4
 [ds-wf]: https://github.com/p2109220548-ctrl/deepseek-agent-workflow
